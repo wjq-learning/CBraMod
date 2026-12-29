@@ -1,0 +1,79 @@
+{
+  "checkpoint": "/mnt/e/NITA/Repo-Execution/CBraMod/saved_weights/tuab_fast/epoch2_acc_0.81580_pr_0.89619_roc_0.89005.pth",
+  "classifier": "avgpooling_patch_reps",
+  "test_metrics_at_0.5": {
+    "threshold": 0.5,
+    "n_samples": 36945,
+    "balanced_accuracy": 0.8158046357633661,
+    "raw_accuracy": 0.8210583299499256,
+    "auroc": 0.8900529482872443,
+    "auc_pr": 0.8961895279840966,
+    "sensitivity_abnormal_recall": 0.748151191454396,
+    "specificity_normal_recall": 0.8834580800723364,
+    "precision": 0.8460211057277494,
+    "f1_score": 0.7940819187042517,
+    "mcc": 0.6406834544210157,
+    "cohen_kappa": 0.6369186873265407,
+    "brier_score": 0.13393248617649078,
+    "log_loss": 0.4399779736995697,
+    "confusion_matrix": [
+      [
+        17587,
+        2320
+      ],
+      [
+        4291,
+        12747
+      ]
+    ]
+  },
+  "test_metrics_at_optimal_bal_acc_thr": {
+    "threshold": 0.49999999999999994,
+    "n_samples": 36945,
+    "balanced_accuracy": 0.8158046357633661,
+    "raw_accuracy": 0.8210583299499256,
+    "auroc": 0.8900529482872443,
+    "auc_pr": 0.8961895279840966,
+    "sensitivity_abnormal_recall": 0.748151191454396,
+    "specificity_normal_recall": 0.8834580800723364,
+    "precision": 0.8460211057277494,
+    "f1_score": 0.7940819187042517,
+    "mcc": 0.6406834544210157,
+    "cohen_kappa": 0.6369186873265407,
+    "brier_score": 0.13393248617649078,
+    "log_loss": 0.4399779736995697,
+    "confusion_matrix": [
+      [
+        17587,
+        2320
+      ],
+      [
+        4291,
+        12747
+      ]
+    ]
+  },
+  "youden_j_threshold": 0.5022525191307068,
+  "paper_benchmarks_table14": {
+    "BIOT": {
+      "bal_acc": 0.7959,
+      "pr_auc": 0.8792,
+      "roc_auc": 0.8815
+    },
+    "LaBraM-Base": {
+      "bal_acc": 0.814,
+      "pr_auc": 0.8965,
+      "roc_auc": 0.9022
+    },
+    "CBraMod\n(excl. TUAB)": {
+      "bal_acc": 0.8249,
+      "pr_auc": 0.9221,
+      "roc_auc": 0.9156
+    },
+    "CBraMod\n(Full)": {
+      "bal_acc": 0.8289,
+      "pr_auc": 0.9258,
+      "roc_auc": 0.9227
+    }
+  }
+}

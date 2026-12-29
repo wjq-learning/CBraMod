@@ -143,7 +143,7 @@ if __name__ == "__main__":
     TUAB dataset is downloaded from https://isip.piconepress.com/projects/tuh_eeg/html/downloads.shtml
     """
     # root to abnormal dataset
-    root = "/data/datasets/BigDownstream/TUAB/edf"
+    root = r"E:\NITA\Dataset\v3.0.1\edf"
     channel_std = "01_tcp_ar"
 
     # seed = 4523
@@ -217,7 +217,7 @@ if __name__ == "__main__":
         parameters.append([test_normal, test_sub, test_dump_folder, 0])
 
     # split and dump in parallel
-    with Pool(processes=24) as pool:
+    with Pool(processes=8) as pool:
         # Use the pool.map function to apply the square function to each element in the numbers list
         result = pool.map(split_and_dump, parameters)
 

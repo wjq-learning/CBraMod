@@ -1,12 +1,13 @@
-import torch
-from torch.utils.data import Dataset, DataLoader
-import numpy as np
-from utils.util import to_tensor
 import os
 import random
 import lmdb
 import pickle
+import numpy as np
+import torch
 from scipy import signal
+from torch.utils.data import Dataset, DataLoader
+from utils.util import to_tensor
+
 
 class CustomDataset(Dataset):
     def __init__(
@@ -15,25 +16,28 @@ class CustomDataset(Dataset):
             mode='train',
     ):
         super(CustomDataset, self).__init__()
-        self.files = [os.path.join(data_dir, mode, file) for file in os.listdir(os.path.join(data_dir, mode))]
+        self.x_path = os.path.join(data_dir, f'{mode}_X.npy')
+        self.y_path = os.path.join(data_dir, f'{mode}_y.npy')
+        # Read only the shape header; open the memmap lazily inside each worker
+        self._length = np.load(self.y_path, mmap_mode='r').shape[0]
+        self.X = None
+        self.y = None
 
+    def _init_memmap(self):
+        if self.X is None:
+            self.X = np.load(self.x_path, mmap_mode='r')
+            self.y = np.load(self.y_path, mmap_mode='r')
 
     def __len__(self):
-        return len((self.files))
+        return self._length
 
     def __getitem__(self, idx):
-        file = self.files[idx]
-        data_dict = pickle.load(open(file, 'rb'))
-        data = data_dict['X']
-        label = data_dict['y']
-        # data = signal.resample(data, 2000, axis=-1)
-        data = data.reshape(16, 10, 200)
-        return data/100, label
-
-    def collate(self, batch):
-        x_data = np.array([x[0] for x in batch])
-        y_label = np.array([x[1] for x in batch])
-        return to_tensor(x_data), to_tensor(y_label)
+        self._init_memmap()
+        # Data is already reshaped to (16, 10, 200) and divided by 100 in pack_tuab_memmap.py
+        # .copy() gives PyTorch a writable, contiguous array
+        x_data = torch.from_numpy(self.X[idx].copy())
+        y_label = torch.tensor(self.y[idx], dtype=torch.float32)
+        return x_data, y_label
 
 
 class LoadDataset(object):
@@ -47,24 +51,30 @@ class LoadDataset(object):
         test_set = CustomDataset(self.datasets_dir, mode='test')
         print(len(train_set), len(val_set), len(test_set))
         print(len(train_set) + len(val_set) + len(test_set))
+
+        loader_kwargs = dict(
+            batch_size=self.params.batch_size,
+            num_workers=4,            # drop to 2 if system RAM climbs
+            prefetch_factor=2,
+            persistent_workers=True,  # avoids Windows worker respawn every epoch
+            pin_memory=True,          # drop if Shared GPU Memory grows on Windows
+        )
+
         data_loader = {
             'train': DataLoader(
                 train_set,
-                batch_size=self.params.batch_size,
-                collate_fn=train_set.collate,
                 shuffle=True,
+                **loader_kwargs,
             ),
             'val': DataLoader(
                 val_set,
-                batch_size=self.params.batch_size,
-                collate_fn=val_set.collate,
                 shuffle=False,
+                **loader_kwargs,
             ),
             'test': DataLoader(
                 test_set,
-                batch_size=self.params.batch_size,
-                collate_fn=test_set.collate,
                 shuffle=False,
+                **loader_kwargs,
             ),
         }
         return data_loader
